@@ -1,5 +1,7 @@
 # MTVI
 
+![MTVI Wheel Mod](docs/mtvi-banner.png)
+
 Mod lái xe bằng vô lăng cho GTA VI trên PC (bản port chơi offline). By Martin Phạm.
 
 **[English](README.md)** · Miễn phí, cập nhật miễn phí · Giấy phép GPL-3.0

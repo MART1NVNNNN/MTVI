@@ -1,5 +1,7 @@
 # MTVI
 
+![MTVI Wheel Mod](docs/mtvi-banner.png)
+
 Steering wheel and manual transmission mod for GTA VI on PC (offline ports). By Martin Phạm.
 
 **[Tiếng Việt](README.vi.md)** · Free, with free updates · GPL-3.0
