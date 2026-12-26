@@ -10,6 +10,14 @@ Steering wheel and manual transmission mod for GTA VI on PC (offline ports). By 
 
 ![The MTVI panel in Vietnamese](docs/panel-vietnamese.png)
 
+## Contributors
+
+<table><tr>
+<td align="center" width="33%"><a href="https://github.com/keightboizphaybut-maker"><img src="https://github.com/keightboizphaybut-maker.png?size=120" width="80" alt="Martin Phạm"><br><b>Martin Phạm</b></a><br>Author of MTVI</td>
+<td align="center" width="33%"><a href="https://github.com/maruyamajin"><img src="https://github.com/maruyamajin.png?size=120" width="80" alt="maruyamajin (mrmJin)"><br><b>maruyamajin (mrmJin)</b></a><br>Wheel Bridge, whose work MTVI builds on</td>
+<td align="center" width="33%"><a href="https://github.com/ikt32"><img src="https://github.com/ikt32.png?size=120" width="80" alt="ikt"><br><b>ikt</b></a><br>Manual Transmission, whose work MTVI builds on</td>
+</tr></table>
+
 ## What it does
 
 - Automatic, semi-automatic and manual gearbox with a clutch. D, R, N and P can sit on rim buttons.

@@ -10,6 +10,14 @@ Mod lái xe bằng vô lăng cho GTA VI trên PC (bản port chơi offline). By 
 
 ![Bảng chỉnh MTVI bằng tiếng Anh](docs/panel-english.png)
 
+## Người đóng góp
+
+<table><tr>
+<td align="center" width="33%"><a href="https://github.com/keightboizphaybut-maker"><img src="https://github.com/keightboizphaybut-maker.png?size=120" width="80" alt="Martin Phạm"><br><b>Martin Phạm</b></a><br>Tác giả MTVI</td>
+<td align="center" width="33%"><a href="https://github.com/maruyamajin"><img src="https://github.com/maruyamajin.png?size=120" width="80" alt="maruyamajin (mrmJin)"><br><b>maruyamajin (mrmJin)</b></a><br>Tác giả Wheel Bridge, MTVI dựa trên phần này</td>
+<td align="center" width="33%"><a href="https://github.com/ikt32"><img src="https://github.com/ikt32.png?size=120" width="80" alt="ikt"><br><b>ikt</b></a><br>Tác giả Manual Transmission, MTVI dựa trên phần này</td>
+</tr></table>
+
 ## Có gì trong này
 
 - Hộp số tự động, bán tự động và số sàn có côn. Có số D, R, N, P gán vào nút trên vô lăng.
