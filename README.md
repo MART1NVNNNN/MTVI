@@ -4,11 +4,9 @@ Steering wheel and manual transmission mod for GTA VI on PC (offline ports). By 
 
 **[Tiếng Việt](README.vi.md)** · Free, with free updates · GPL-3.0
 
-![The MTVI panel](docs/panel-english.png)
+![The MTVI panel in English](docs/panel-english.png)
 
-![An MTVI gauge](docs/dong-ho.png)
-
-![Neon gauges, 5 shapes in 7 colours](docs/dong-ho-neon.png)
+![The MTVI panel in Vietnamese](docs/panel-vietnamese.png)
 
 ## What it does
 
