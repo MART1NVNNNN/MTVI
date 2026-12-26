@@ -6,6 +6,10 @@ Steering wheel and manual transmission mod for GTA VI on PC (offline ports). By 
 
 **[Tiếng Việt](README.vi.md)** · Free, with free updates · GPL-3.0
 
+![The wheel page in game, on Tequila](docs/ingame-wheel.jpg)
+
+![The port page in game, with the neon gauge](docs/ingame-port.jpg)
+
 ![The MTVI panel in English](docs/panel-english.png)
 
 ![The MTVI panel in Vietnamese](docs/panel-vietnamese.png)
@@ -60,7 +64,7 @@ MOZA rev lights need Pit House closed, because it holds the wheel's port. Test t
 
 MTVI has been driven on VODKA, Larp More Better 0.8.1 and 0.9.0, and Tequila 0.7.1, always with the same wheel (MOZA R3). Driver camera, SimHub output, head tracking and damage feel have mostly been tried in simulation, so reports help.
 
-New in 0.9.95, not driven yet: on Tequila the horn and look-behind go to the game by name instead of through keys, and the arrow keys of Kerosene's menu no longer reach the game (Tequila, Larp More Better 0.9.0).
+New in 0.9.95: on Tequila the horn and look-behind go to the game by name instead of through keys, and the arrow keys of Kerosene's menu no longer reach the game. Tried in game on Tequila; the same arrow key change on Larp More Better 0.9.0 has not been driven yet.
 
 If something breaks, open **Tools** in the MTVI panel, make a report, and attach `MTVI_bao_loi.zip` to an issue.
 

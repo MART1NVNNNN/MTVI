@@ -6,6 +6,10 @@ Mod lái xe bằng vô lăng cho GTA VI trên PC (bản port chơi offline). By 
 
 **[English](README.md)** · Miễn phí, cập nhật miễn phí · Giấy phép GPL-3.0
 
+![Trang vô lăng trong game, bản Tequila](docs/ingame-wheel.jpg)
+
+![Trang chọn bản port trong game, có đồng hồ neon](docs/ingame-port.jpg)
+
 ![Bảng chỉnh MTVI bằng tiếng Việt](docs/panel-vietnamese.png)
 
 ![Bảng chỉnh MTVI bằng tiếng Anh](docs/panel-english.png)
