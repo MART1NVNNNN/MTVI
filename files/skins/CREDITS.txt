@@ -1,0 +1,2 @@
+Gauge skins from Wheel Bridge 0.9.3 by maruyamajin (https://github.com/maruyamajin/wheel-bridge), GPL-3.0-or-later.
+Changed for MTVI: the name shown on three of the dials. See LICENSE.txt.

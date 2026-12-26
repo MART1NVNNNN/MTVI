@@ -1,0 +1,90 @@
+﻿MTVI 0.9.95 - HƯỚNG DẪN CÀI CHO NGƯỜI MỚI
+=========================================
+Không cần biết code. Chỉ bấm đúp hai lần: cài Kerosene trước, rồi cài MTVI.
+
+TRƯỚC KHI CÀI
+  - Game đã chạy được trên máy bằng một trong các bản port:
+    VODKA, Vodka Continued, Larp More Better (LMB), LarpSandwich, LarpCity, Tequila.
+  - Vô lăng đã cắm và bật nguồn.
+  - Đang dùng Wheel Bridge thì lấy WheelBridge.asi ra khỏi thư mục mods trước.
+    Hai mod cùng điều khiển một vô lăng sẽ giành nhau.
+
+
+PHẦN 1 - KEROSENE  (bấm F4 đã ra menu Kerosene rồi thì bỏ qua)
+  B1. Tắt game và launcher.
+  B2. Mở  https://github.com/ACDevkit/Kerosene/releases
+      tải file zip có tên kết thúc bằng  -larp.zip
+      (dùng chung cho các bản port ở trên, đã có sẵn ViceHook bên trong).
+  B3. Bấm chuột phải vào file zip > Extract All (Giải nén tất cả).
+      Đừng giải nén vào thư mục game, để ở Downloads là được.
+  B4. Mở thư mục vừa giải nén, bấm đúp  install.bat
+  B5. Bấm phím 1 để nó tự tìm game. Có nhiều bản thì chọn bản của bạn.
+  B6. Vào game bấm F4. Hiện menu là xong phần 1.
+
+
+PHẦN 2 - MTVI
+  B1. Tắt game và launcher.
+  B2. Bấm chuột phải vào MTVI_0.9.95.zip > Extract All.
+  B3. Mở thư mục vừa giải nén, bấm đúp  INSTALL_MTVI.bat
+      Windows có thể cảnh báo vì file không có chữ ký số. Bat chỉ là file chữ,
+      bấm chuột phải > Edit để đọc trước khi chạy cũng được.
+  B4. Tìm thấy nhiều bản game thì gõ số của bản bạn chơi rồi Enter.
+  B5. Không tìm thấy thì xem bảng dưới, rồi kéo thư mục  mods  của bản port
+      thả vào INSTALL_MTVI.bat.
+
+
+THƯ MỤC MODS NẰM Ở ĐÂU?
+
+  VODKA / VODKA CONTINUED
+     thư mục có vodka.exe (hoặc vodka-continued.exe)  >  mods
+  LARP MORE BETTER 0.8.x và 0.9.0
+     thư mục có larp-launcher.exe  >  mods      (KHÔNG phải trong bin)
+  LARPSANDWICH
+     thư mục có LarpSandwich.exe  >  mods       (KHÔNG phải trong bin)
+  LARPCITY / LARP
+     thư mục chứa thư mục bin  >  mods          (KHÔNG phải trong bin)
+  TEQUILA
+     thư mục có tequila-launcher.exe  >  mods   (KHÔNG phải trong native)
+
+  Không nhớ bản port nằm đâu: mở launcher của nó, mở Task Manager
+  (Ctrl+Shift+Esc), bấm chuột phải vào launcher > Open file location.
+
+
+CÀI BẰNG TAY (nếu không muốn chạy bat)
+  Chép  files\MTVI.asi   vào   mods\
+  Chép  files\skins      vào   mods\Kerosene\addons\martin.mt6\
+        (chưa có thư mục addons và martin.mt6 thì tự tạo)
+  Xong sẽ có:
+     mods\ViceHook.dll
+     mods\Kerosene.asi
+     mods\Kerosene\
+     mods\MTVI.asi
+     mods\Kerosene\addons\martin.mt6\skins\
+
+
+LẦN ĐẦU VÀO GAME
+  B1. Lên một chiếc xe.
+  B2. Bấm End để mở bảng MTVI (VODKA là Page Down).
+      Cũng có trong menu Kerosene: F4 > Addons > MTVI.
+  B3. Làm theo phần thiết lập vô lăng: xoay vô lăng, đạp bàn đạp khi được hỏi.
+  B4. Vô lăng tự kéo ra xa tâm thì bật  Lực > Đảo chiều lực.
+  B5. Gán còi, đèn, camera, sang số ở trang Nút bấm.
+  B6. Lên xe thì máy đang tắt: đạp ga hoặc phanh để nổ máy.
+
+
+KHÔNG CHẠY?
+  Bấm F4 không ra gì
+     Kerosene chưa chạy. Làm lại phần 1, xem đã đúng thư mục mods chưa.
+  F4 có menu nhưng trong Addons không có MTVI
+     Kerosene.asi và MTVI.asi phải nằm chung một thư mục mods.
+  Bàn đạp không ăn hoặc bị ngược
+     Chạy lại phần thiết lập vô lăng trong bảng MTVI.
+  Đèn vòng tua MOZA không sáng
+     Tắt Pit House, vì nó đang giữ cổng của vô lăng.
+  Lỗi khác
+     Bảng MTVI > Công cụ > đóng gói báo lỗi, rồi gửi file MTVI_bao_loi.zip.
+     Nhớ ghi bạn dùng bản port nào, vô lăng gì.
+
+
+GỠ HOẶC QUAY VỀ BẢN TRƯỚC
+  Tắt game, bấm đúp  UNINSTALL_MTVI.bat  rồi gõ 1 hoặc 2.

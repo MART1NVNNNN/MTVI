@@ -1,0 +1,69 @@
+# MTVI
+
+Mod lái xe bằng vô lăng cho GTA VI trên PC (bản port chơi offline). By Martin Phạm.
+
+**[English](README.md)** · Miễn phí, cập nhật miễn phí · Giấy phép GPL-3.0
+
+![Bảng chỉnh của MTVI](docs/bang-mtvi.png)
+
+![Mặt đồng hồ MTVI](docs/dong-ho.png)
+
+![Đồng hồ neon, 5 kiểu và 7 màu](docs/dong-ho-neon.png)
+
+## Có gì trong này
+
+- Hộp số tự động, bán tự động và số sàn có côn. Có số D, R, N, P gán vào nút trên vô lăng.
+- Lực phản hồi vô lăng: mặt đường, bánh trượt, sang số, ABS, đánh lái lúc đứng yên.
+- Đèn vòng tua trên vô lăng MOZA và Logitech.
+- Đồng hồ tốc độ 5 mặt, thêm bộ neon 5 kiểu 7 màu, dời và đổi cỡ được, có đèn xi nhan, đèn chiếu gần, đèn pha.
+- Camera ghế lái, theo dõi đầu qua opentrack, 8 góc quay phim trong xe.
+- Bảng chỉnh riêng, tiếng Việt và tiếng Anh. Thanh nào cũng có nút về mặc định.
+
+## Cần có trước
+
+- Game đúng bản Xbox 1.0.2.1 chạy bằng một trong các port: VODKA, Larp More Better, LarpSandwich, LarpCity, Tequila.
+- [Kerosene](https://github.com/ACDevkit/Kerosene) từ 0.10.0 trở lên và [ViceHook](https://github.com/0x000NULL/vicehook) đã nằm trong thư mục `mods` của game.
+- Đang dùng Wheel Bridge thì tắt nó đi. Hai mod cùng điều khiển vô lăng sẽ giành nhau.
+
+## Cài đặt
+
+Người mới thì làm theo [HUONG_DAN_CAI_VI.txt](HUONG_DAN_CAI_VI.txt), có từng bước cho từng bản port. Bản ngắn gọn:
+
+- B1: Tắt game và launcher.
+- B2: Giải nén hết file zip ra.
+- B3: Chạy `INSTALL_MTVI.bat`. Bat tự tìm game, máy có nhiều bản thì gõ số để chọn.
+- B4: Bat không thấy game thì kéo thư mục `mods` của game thả vào `INSTALL_MTVI.bat`.
+- B5: Vào game, lên xe, bấm **End** (VODKA là **Page Down**). Lần đầu MTVI dẫn bạn cài vô lăng từng bước.
+
+Đèn trên vô lăng MOZA cần tắt Pit House, vì phần mềm đó giữ cổng của vô lăng. Thử đèn ở **Vô lăng > Thử đèn vòng tua**.
+
+## Cập nhật, gỡ, quay về bản cũ
+
+- Cập nhật: tải bản mới rồi chạy `INSTALL_MTVI.bat`. Cài đặt của bạn được giữ nguyên, bản cũ được cất lại.
+- Gỡ hoặc quay về bản trước: chạy `UNINSTALL_MTVI.bat` rồi gõ 1 hoặc 2.
+
+## Đã thử tới đâu
+
+| Thiết bị | Tình trạng |
+|---|---|
+| MOZA R3, bàn đạp SR-P Lite | Đã chạy trong game |
+| MOZA khác | Chưa thử |
+| Logitech, Thrustmaster, hãng khác | Chưa thử, cần người thử giúp |
+
+Bản 0.9.87 đã chạy thực tế trên Larp More Better 0.8.1, các bản sau đó thêm đồng hồ neon, nút đề máy, rồ ga khi kéo phanh tay, đèn sang số tự học và tiếng turbo, mới thử bằng mô phỏng. Các chức năng mới như camera ghế lái, SimHub, theo dõi đầu và xe móp lái lệch mới thử bằng mô phỏng.
+
+Gặp lỗi thì mở **Công cụ** trong bảng MTVI, đóng gói báo lỗi, rồi gửi file `MTVI_bao_loi.zip` vào mục **Issues**.
+
+## Ghi công
+
+- **ikt**, tác giả [Manual Transmission](https://github.com/ikt32/GTAVManualTransmission): nền tảng cách lái, lực vô lăng và hộp số. Dùng khi được anh đồng ý.
+- **maruyamajin (mrmJin)**, tác giả [Wheel Bridge](https://github.com/maruyamajin/wheel-bridge): nhiều chức năng vô lăng, camera, mặt đồng hồ và âm thanh. GPL-3.0-or-later.
+- **jackonick**, [Manual-6](https://github.com/jackonick/Manual-6): thông tin về hộp số trong game. GPL-3.0-or-later.
+
+Danh sách đầy đủ ở [CREDITS.md](CREDITS.md).
+
+## Giấy phép
+
+GPL-3.0-or-later. Bạn được dùng, sửa và chia sẻ lại, miễn là giữ ghi công, kèm mã nguồn và giữ nguyên giấy phép này. Mã nguồn nằm trong thư mục `source`.
+
+Mod do người chơi làm, không liên quan tới Rockstar Games hay Take-Two. Gói này không có file game và không có bản port nào. Chỉ dùng để chơi offline.

@@ -1,0 +1,89 @@
+﻿MTVI 0.9.95 - INSTALL GUIDE FOR BEGINNERS
+=========================================
+No coding needed. It is two double-clicks: first Kerosene, then MTVI.
+
+BEFORE YOU START
+  - The game already runs on your PC with one of these ports:
+    VODKA, Vodka Continued, Larp More Better (LMB), LarpSandwich, LarpCity, Tequila.
+  - Your steering wheel is plugged in and turned on.
+  - If you use Wheel Bridge, take WheelBridge.asi out of the mods folder first.
+    Two mods driving one wheel will fight.
+
+
+PART 1 - KEROSENE  (skip it if F4 already opens the Kerosene menu)
+  1. Close the game and its launcher.
+  2. Open  https://github.com/ACDevkit/Kerosene/releases
+     and download the zip whose name ends in  -larp.zip
+     (it is for all the ports above, and ViceHook is inside it).
+  3. Right-click the zip > Extract All. Not into the game folder; Downloads is fine.
+  4. Open the extracted folder and double-click  install.bat
+  5. Press 1 (find my game). If it lists more than one, pick yours.
+  6. Start the game and press F4. If the menu opens, Part 1 is done.
+
+
+PART 2 - MTVI
+  1. Close the game and its launcher.
+  2. Right-click MTVI_0.9.95.zip > Extract All.
+  3. Open the extracted folder and double-click  INSTALL_MTVI.bat
+     Windows may warn you, because the file is not signed. It is plain text:
+     right-click > Edit to read it before you run it.
+  4. If it finds more than one game, type the number of yours and press Enter.
+  5. If it finds nothing, look up your port below, then drag its  mods  folder
+     onto INSTALL_MTVI.bat.
+
+
+WHERE IS THE MODS FOLDER?
+
+  VODKA / VODKA CONTINUED
+     the folder with vodka.exe (or vodka-continued.exe)  >  mods
+  LARP MORE BETTER 0.8.x and 0.9.0
+     the folder with larp-launcher.exe  >  mods      (NOT inside bin)
+  LARPSANDWICH
+     the folder with LarpSandwich.exe  >  mods       (NOT inside bin)
+  LARPCITY / LARP
+     the folder that contains the bin folder  >  mods   (NOT inside bin)
+  TEQUILA
+     the folder with tequila-launcher.exe  >  mods   (NOT inside native)
+
+  Do not know where your port is? Start its launcher, open Task Manager
+  (Ctrl+Shift+Esc), right-click the launcher > Open file location.
+
+
+INSTALL BY HAND (if you do not want to run the bat)
+  Copy  files\MTVI.asi   into   mods\
+  Copy  files\skins      into   mods\Kerosene\addons\martin.mt6\
+        (make the folders addons and martin.mt6 if they are missing)
+  You end up with:
+     mods\ViceHook.dll
+     mods\Kerosene.asi
+     mods\Kerosene\
+     mods\MTVI.asi
+     mods\Kerosene\addons\martin.mt6\skins\
+
+
+FIRST TIME IN THE GAME
+  1. Get in a car.
+  2. Press End to open the MTVI panel (Page Down on VODKA).
+     It is also in the Kerosene menu: F4 > Addons > MTVI.
+  3. Follow the wheel setup: turn the wheel and press the pedals when asked.
+  4. The rim pulls away from centre? Turn on  Force > Invert force.
+  5. Bind horn, lights, camera and shifting on the Buttons page.
+  6. The engine is off when you get in: press gas or brake to start it.
+
+
+IT DOES NOT WORK
+  F4 opens nothing
+     Kerosene is not running. Do Part 1 again and check the mods folder.
+  F4 works, but there is no MTVI under Addons
+     Kerosene.asi and MTVI.asi must be in the same mods folder.
+  The pedals do nothing or are swapped
+     Run the wheel setup in the panel again.
+  MOZA rev lights stay dark
+     Close Pit House; it holds the wheel's port.
+  Something else
+     MTVI panel > Tools > make a report, and send MTVI_bao_loi.zip.
+     Say which port and which wheel you use.
+
+
+REMOVE IT, OR GO BACK TO THE VERSION BEFORE
+  Close the game, double-click  UNINSTALL_MTVI.bat  and type 1 or 2.
