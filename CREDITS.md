@@ -1,6 +1,6 @@
 # Credits
 
-MTVI by Martin Phạm. Written with the help of Claude. GPL-3.0-or-later.
+MTVI by Martin Phạm, with maruyamajin (Wheel Bridge) and ikt (Manual Transmission) as co-authors for the parts built on their mods. Written with the help of Claude. GPL-3.0-or-later.
 
 | Project | Author | Used for | Licence |
 |---|---|---|---|
