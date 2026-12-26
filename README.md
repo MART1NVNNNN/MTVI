@@ -61,7 +61,7 @@ MOZA rev lights need Pit House closed, because it holds the wheel's port. Test t
 
 | Port | Status |
 |---|---|
-| Tequila 0.7.1 | Driven in game, with Kerosene and without it |
+| Tequila 0.7.1 | Driven in game on 1.0 |
 | Larp More Better 0.8.1, 0.9.0 | Driven in game on earlier versions of MTVI |
 | VODKA | Driven in game on earlier versions of MTVI |
 | LarpSandwich, LarpCity | Recognised, little tested |

@@ -61,7 +61,7 @@ Người mới thì làm theo [HUONG_DAN_CAI_VI.txt](HUONG_DAN_CAI_VI.txt), có 
 
 | Bản port | Tình trạng |
 |---|---|
-| Tequila 0.7.1 | Đã chạy trong game, có Kerosene và không có Kerosene |
+| Tequila 0.7.1 | Đã chạy trong game với bản 1.0 |
 | Larp More Better 0.8.1, 0.9.0 | Đã chạy trong game với các bản MTVI trước |
 | VODKA | Đã chạy trong game với các bản MTVI trước |
 | LarpSandwich, LarpCity | Nhận ra được, mới thử ít |
