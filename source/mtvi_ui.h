@@ -59,7 +59,7 @@ static const char *vk_name(int k, char *b, int n) {
     if (k >= VK_F1 && k <= VK_F24) snprintf(b, n, "F%d", k - VK_F1 + 1); else if (k >= VK_NUMPAD0 && k <= VK_NUMPAD9) snprintf(b, n, "Num %d", k - VK_NUMPAD0); else if ((k >= 'A' && k <= 'Z') || (k >= '0' && k <= '9')) snprintf(b, n, "%c", k); else snprintf(b, n, "0x%02X", k); return b; }
 static const char *key_taken(int k) { // keys the port, Kerosene, ViceHook or VISE use (from their own sources and this PC's setup)
     if (k == GA_VK[GA_CAMERA]) return L("đổi góc nhìn", "the camera view");
-    switch (k) { case VK_F1: case VK_F2: case VK_F3: case VK_F4: case VK_F11: case VK_F12: case VK_HOME: return "Kerosene"; case VK_F5: case VK_F6: case VK_F7: case VK_F8: case VK_F9: case VK_F10: return PORT_NAME[g_port];
+    switch (k) { case VK_F1: case VK_F2: case VK_F3: case VK_F4: case VK_F11: case VK_F12: return g_host_kero ? "Kerosene" : PORT_NAME[g_port]; case VK_HOME: return g_host_kero ? "Kerosene" : NULL; case VK_F5: case VK_F6: case VK_F7: case VK_F8: case VK_F9: case VK_F10: return PORT_NAME[g_port];
         case VK_INSERT: case VK_OEM_3: return "ViceHook"; case VK_DELETE: return "VISE"; case VK_ESCAPE: case VK_RETURN: case VK_UP: case VK_DOWN: case VK_LEFT: case VK_RIGHT: case VK_BACK: case VK_SPACE: case VK_TAB: return L("menu", "menus");
         case 'W': case 'A': case 'S': case 'D': case 'E': case 'F': case 'Q': case 'R': case 'C': case 'V': case 'M': case 'H': case 'G': return L("game", "the game"); }
     for (int b = 0; b < B_COUNT; b++) if (C.bind[CL_KEY][b].type == 1 && C.bind[CL_KEY][b].code == k) return BIND_KEYS[b];
@@ -70,15 +70,16 @@ static void ui_keys_check(void) { char a[24], b[24]; ui_text_modal(L("Phím đan
     if (t) snprintf(ui_txt[ui_ntxt++], 160, L("%s: mở bảng MTVI. TRÙNG với %s, nên đổi trong Công cụ.", "%s: MTVI panel. CLASHES with %s, change it under Tools."), vk_name(g_ui_key, a, 24), t);
     else snprintf(ui_txt[ui_ntxt++], 160, L("%s: mở bảng MTVI. Không trùng.", "%s: MTVI panel. No clash."), vk_name(g_ui_key, a, 24));
     snprintf(ui_txt[ui_ntxt++], 160, L("%s: đổi góc nhìn (%s)", "%s: camera view (%s)"), vk_name(GA_VK[GA_CAMERA], b, 24), PORT_NAME[g_port]);
-    snprintf(ui_txt[ui_ntxt++], 160, L("F5 đến F10: %s", "F5 to F10: %s"), PORT_NAME[g_port]);
-    snprintf(ui_txt[ui_ntxt++], 160, "F1 %s F4, F11, F12, Home: Kerosene", L("đến", "to"));
+    if (!g_host_kero) snprintf(ui_txt[ui_ntxt++], 160, L("F1 đến F12: %s", "F1 to F12: %s"), PORT_NAME[g_port]);
+    else { snprintf(ui_txt[ui_ntxt++], 160, L("F5 đến F10: %s", "F5 to F10: %s"), PORT_NAME[g_port]);
+    snprintf(ui_txt[ui_ntxt++], 160, "F1 %s F4, F11, F12, Home: Kerosene", L("đến", "to")); }
     snprintf(ui_txt[ui_ntxt++], 160, "Insert, `: ViceHook     Delete: VISE");
     snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Còn trống: End, Page Up, Page Down, Pause, Scroll Lock", "Free: End, Page Up, Page Down, Pause, Scroll Lock")); }
-static void ui_about(void) { ui_text_modal("MTVI 0.9.95 by Martin Phạm");
+static void ui_about(void) { ui_text_modal("MTVI 1.0 by Martin Phạm");
     snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Hộp số, vô lăng và lực phản hồi cho GTA VI. Viết cùng Claude.", "Gearbox, steering wheel and force feedback for GTA VI. Written with Claude."));
     snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Dựa trên Manual Transmission của ikt, được ikt đồng ý.", "Based on Manual Transmission by ikt, with his OK."));
     snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Cảm giác đường, đồng hồ, đèn vòng tua: Wheel Bridge của maruyamajin (mrmJin), được đồng ý.", "Road feel, gauges, rev lights: Wheel Bridge by maruyamajin (mrmJin), with his OK."));
-    snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Chạy trên Kerosene (NaVAWU) và ViceHook (Ethan Aldrich). Font Saira (Omnibus-Type).", "Runs on Kerosene (NaVAWU) and ViceHook (Ethan Aldrich). Saira font (Omnibus-Type)."));
+    snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Chạy trên ViceHook (Ethan Aldrich), gắn được vào Kerosene (NaVAWU). Font Saira (Omnibus-Type).", "Runs on ViceHook (Ethan Aldrich), fits into Kerosene (NaVAWU). Saira font (Omnibus-Type)."));
     snprintf(ui_txt[ui_ntxt++], 160, "%s", L("Giấy phép GPL-3.0. Mã nguồn đi kèm.", "GPL-3.0 licence. Source code included.")); }
 static void hud_edit_open(void) { g_hwedit = 1; hw_sel = -1; }
 static void ui_test_open(void) { ui_modal = UM_TEST; }

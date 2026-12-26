@@ -15,4 +15,4 @@ MTVI by Martin Phạm, with maruyamajin (Wheel Bridge) and ikt (Manual Transmiss
 | Montserrat | The Montserrat Project Authors | Numbers in the gauge skins | OFL 1.1 |
 | Fredoka | The Fredoka Project Authors | Numbers in the gauge skins | OFL 1.1 |
 
-Changes made to Wheel Bridge's parts: rewritten in C for MTVI, and the name on three gauge dials changed. Its own notices are in `licenses/WheelBridge_NOTICE.md`. Other licence texts are in `licenses`.
+The driver's hands, feet and gear stick use Wheel Bridge 0.9.4.1's own files, unchanged, in `source/wb`. Changes made to Wheel Bridge's other parts: rewritten in C for MTVI, and the name on three gauge dials changed. Its own notices are in `licenses/WheelBridge_NOTICE.md`. Other licence texts are in `licenses`.

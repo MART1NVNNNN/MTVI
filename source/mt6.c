@@ -179,7 +179,7 @@ static Cfg C = {
 
 #define L(vi, en) (C.lang ? (en) : (vi))
 static char g_dir[MAX_PATH], g_ini[MAX_PATH], g_logpath[MAX_PATH];
-static char g_dir_override[MAX_PATH]; static const char *g_menu_path = "F8 > Plugins > MTVI"; // 0.9.57: Kerosene host
+static char g_dir_override[MAX_PATH]; static int g_host_kero; static const char *g_menu_path = "F8 > Plugins > MTVI"; // 0.9.57: Kerosene host
 static bool mt6_claim(const char *host);
 
 // ---------------- log ----------------
@@ -983,7 +983,7 @@ static DWORD WINAPI input_thread(LPVOID p) {
             for (int a = 0; a < 8; a++) {
                 if (g_src == SRC_WHEEL && (a == 3 || a == 4)) continue;   // 0.9.56: triggers (Rx/Ry) shaken by the game's trigger effects
                 long v = axis_raw(d * 8 + a); long th1 = g_src == SRC_WHEEL ? 9000 : 4000, th2 = g_src == SRC_WHEEL ? 12000 : 7000;
-                if (labs(v - g_dev[d].base[a]) > th1 || labs(v - rest[d][a]) > th2) moved = true; }
+                if ((labs(v - g_dev[d].base[a]) > th1 || labs(v - rest[d][a]) > th2) && !(g_src == SRC_WHEEL && (a == 3 || a == 4))) moved = true; }
             if (++tickcnt[d] >= 25) { tickcnt[d] = 0; for (int a = 0; a < 8; a++) g_dev[d].base[a] = axis_raw(d * 8 + a); } // compare with 100 ms ago
             pad_act |= newbtn || moved;
         }
@@ -1789,33 +1789,45 @@ static int iat_hook(HMODULE mod, const char *dll, const char *fn, void *repl, vo
 // output reports (USB id 0x02, 48 bytes; Bluetooth id 0x31, 78 bytes with a CRC32). While the wheel is the input,
 // MT6 zeroes the motors and switches the trigger effects off in those reports; the light bar and the rest go through.
 // On the controller again, the game's next report rumbles as before. VODKA hands rumble to MT6's virtual pad already.
-static volatile LONG g_pq_n;
+#define DSQ_MAX 1024
+static bool g_layer_dll;
 static u32 crc32_ds(const u8 *b, size_t n) { u32 c = ~0u; static const u8 seed = 0xA2;
     for (int i = -1; i < (int)n; i++) { c ^= i < 0 ? seed : b[i]; for (int k = 0; k < 8; k++) c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1))); } return ~c; }
+// 1.0: over Bluetooth Windows takes the pad's longest report (547 bytes), so Tequila and LMB 0.9 pad theirs with zeros, and they
+// use Sony's own layout (00 10, then the flags at byte 3), not 02 and the flags at byte 2. Both were missed before: the motors went through.
+// Reports 0x32..0x38 stream the actuators (64 signed samples from byte 13; the speaker's sound behind them stays).
+static bool ds_crc_ok(const u8 *b, DWORD body) { u32 c = crc32_ds(b, body), k; memcpy(&k, b + body, 4); return c == k; }
 static const void *ds_quiet(HANDLE h, const void *buf, DWORD len, u8 *tmp) {
-    if (!g_pad_mute || g_src != SRC_WHEEL || !buf || len < 48 || len > 96) return buf;
-    const u8 *b = (const u8*)buf; int off;
-    if (b[0] == 0x02 && len <= 64) off = 1; else if (b[0] == 0x31 && len == 78) off = 2; else return buf;
-    u8 f0 = b[off]; if (!(f0 & 0x0F)) return buf;                      // no rumble / trigger data in this report
-    if (GetFileType(h) == FILE_TYPE_DISK || GetFileType(h) == FILE_TYPE_PIPE) return buf;  // only devices, never a file on disk
+    if (!g_pad_mute || g_src != SRC_WHEEL || !buf || len < 48 || len > DSQ_MAX) return buf;
+    const u8 *b = (const u8*)buf; int off = 0; DWORD body = 0;
+    if (b[0] == 0x02 && len <= 64) off = 1;
+    else if (b[0] == 0x31 && len >= 78) { off = !(b[1] & 0x0F) && b[2] == 0x10 ? 3 : 2; body = 74; }
+    else if (b[0] >= 0x32 && b[0] <= 0x38 && b[11] == 0x92 && len >= 78u + 64u * (b[0] - 0x31)) body = 74 + 64 * (b[0] - 0x31);
+    else return buf;
+    u8 f0 = off ? b[off] : 0; if (off && !(f0 & 0x0F)) return buf;      // no rumble / trigger data in this report
+    DWORD ft = GetFileType(h); if (ft == FILE_TYPE_DISK || ft == FILE_TYPE_PIPE) return buf;  // only devices, never a file on disk
+    if (body && !ds_crc_ok(b, body)) return buf;                         // not a DualSense report after all
     memcpy(tmp, buf, len); u8 *p = tmp + off;
+    if (!off) memset(tmp + 13, 0, 64);
     if (f0 & 0x03) { p[2] = 0; p[3] = 0; }                               // motors off
     if (f0 & 0x04) { memset(p + 10, 0, 11); p[10] = 0x05; }              // right trigger effect off
     if (f0 & 0x08) { memset(p + 21, 0, 11); p[21] = 0x05; }              // left trigger effect off
-    if (b[0] == 0x31) { u32 c = crc32_ds(tmp, 74); memcpy(tmp + 74, &c, 4); }
-    if (InterlockedIncrement(&g_pq_n) == 1) mlog("pad quiet: the wheel drives - the DualSense's rumble and trigger effects are muted (report 0x%02x, %lu bytes)", b[0], len);
+    if (body) { u32 c = crc32_ds(tmp, body); memcpy(tmp + body, &c, 4); }
+    static u32 seen; u32 bit = 1u << (b[0] & 15); if (!(seen & bit)) { seen |= bit; mlog("pad quiet: the wheel drives - the DualSense's %s muted (report 0x%02x, %lu bytes, motors %u %u)", off ? "rumble and trigger effects are" : "haptics are", b[0], len, off ? b[off + 2] : 0, off ? b[off + 3] : 0); }
     return tmp; }
 typedef BOOL (WINAPI *WriteFile_t)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
 typedef LONG (NTAPI *NtWriteFile_t)(HANDLE, HANDLE, void*, void*, void*, void*, ULONG, void*, void*);
 typedef BOOL (WINAPI *DevIo_t)(HANDLE, DWORD, LPVOID, DWORD, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
 static WriteFile_t real_wf; static NtWriteFile_t real_nwf; static DevIo_t real_dio;
-static BOOL WINAPI my_wf(HANDLE h, LPCVOID b, DWORD n, LPDWORD w, LPOVERLAPPED o) { u8 t[96]; return real_wf(h, ds_quiet(h, b, n, t), n, w, o); }
+static u8 *dsq_buf(void) { static u8 ring[32][DSQ_MAX]; static volatile LONG at; return ring[InterlockedIncrement(&at) & 31]; } // an overlapped write still reads its buffer after the call returns
+static BOOL WINAPI my_wf(HANDLE h, LPCVOID b, DWORD n, LPDWORD w, LPOVERLAPPED o) {
+    return real_wf(h, n >= 48 && n <= DSQ_MAX && g_src == SRC_WHEEL ? ds_quiet(h, b, n, dsq_buf()) : b, n, w, o); }
 static LONG NTAPI my_nwf(HANDLE h, HANDLE e, void *a, void *c, void *io, void *b, ULONG n, void *off, void *k) {
     // overlapped writes may still read the buffer after the call returns: only rewrite synchronous ones (no event, no APC)
     if (e || a) return real_nwf(h, e, a, c, io, b, n, off, k);
-    u8 t[96]; return real_nwf(h, e, a, c, io, (void*)ds_quiet(h, b, n, t), n, off, k); }
+    u8 t[DSQ_MAX]; return real_nwf(h, e, a, c, io, (void*)ds_quiet(h, b, n, t), n, off, k); }
 static BOOL WINAPI my_dio(HANDLE h, DWORD code, LPVOID in, DWORD inn, LPVOID out, DWORD outn, LPDWORD r, LPOVERLAPPED o) {
-    u8 t[96]; if (code == 0x000B0195u /* IOCTL_HID_SET_OUTPUT_REPORT */ && !o) in = (LPVOID)ds_quiet(h, in, inn, t);
+    u8 t[DSQ_MAX]; if (code == 0x000B0195u /* IOCTL_HID_SET_OUTPUT_REPORT */ && !o) in = (LPVOID)ds_quiet(h, in, inn, t);
     return real_dio(h, code, in, inn, out, outn, r, o); }
 
 // ---- 0.9.73: the 'DualSense PS5' haptics mod stays quiet too while the wheel drives (Bluetooth) ----
@@ -1823,13 +1835,7 @@ static BOOL WINAPI my_dio(HANDLE h, DWORD code, LPVOID in, DWORD inn, LPVOID out
 // from byte 13. While the wheel is the input those samples are zeroed; the speaker's sound in 0x36 goes through.
 static WriteFile_t real_wf5;
 static BOOL WINAPI my_wf5(HANDLE h, LPCVOID b, DWORD n, LPDWORD w, LPOVERLAPPED o) {
-    const u8 *p = (const u8*)b; DWORD body = !p ? 0 : p[0] == 0x32 ? 138 : p[0] == 0x36 ? 394 : 0;
-    if (g_src == SRC_WHEEL && body && n >= body + 4 && n <= 1024 && p[11] == 0x92) {
-        static u8 ring[16][1024]; static volatile LONG at; u8 *t = ring[InterlockedIncrement(&at) & 15];
-        memcpy(t, b, n); memset(t + 13, 0, 64); u32 c = crc32_ds(t, body); memcpy(t + body, &c, 4);
-        static bool said; if (!said) { said = true; mlog("pad quiet: the wheel drives - the DualSense PS5 mod's haptics are muted (report 0x%02x, %lu bytes)", p[0], n); }
-        return real_wf5(h, t, n, w, o); }
-    return real_wf5(h, b, n, w, o); }
+    return real_wf5(h, n >= 48 && n <= DSQ_MAX && g_src == SRC_WHEEL ? ds_quiet(h, b, n, dsq_buf()) : b, n, w, o); }
 static DWORD WINAPI ps5mod_thread(LPVOID p) { (void)p;
     for (int i = 0; i < 600; i++) { HMODULE m = GetModuleHandleW(L"dualsense-ps5.dll");
         if (m) { int k = iat_hook(m, "kernel32.dll", "WriteFile", (void*)my_wf5, (void**)&real_wf5); mlog("DualSense PS5 mod found: quiet hook WriteFile %d", k); return 0; }
@@ -1854,6 +1860,10 @@ static int ds_pid(HANDLE h) { // DualSense / DualSense Edge? (asked once per han
     return ok; }
 static void ds_overlay(u8 *b, DWORD len) {
     int st, bt; if (b[0] == 0x01 && len == 64) { st = 1; bt = 8; } else if (b[0] == 0x31 && len == 78) { st = 2; bt = 9; } else return;
+    if (g_layer_dll) { // Tequila, LMB 0.9: only the pad's own sticks and triggers are kept out while the wheel drives; its buttons stay with the player, the wheel's go in through the keys as before
+        if (C.enabled && g_pad_mute && g_src == SRC_WHEEL && wheel_feeding()) { b[st] = b[st + 1] = 128; b[st + 4] = b[st + 5] = 0; if (abs((int)b[st + 2] - 128) < 26) b[st + 2] = 128; if (abs((int)b[st + 3] - 128) < 26) b[st + 3] = 128;
+            static bool told; if (!told) { told = true; mlog("pad kept out: the wheel drives - the DualSense's left stick and triggers do not reach the game (report 0x%02x)", b[0]); } }
+        return; }
     if (C.enabled) g_po_t = now_ms();
     Input in = *(Input*)&g_in; bool wheel = wheel_feeding(); unsigned short pb = wheel ? in.pad_btn : 0;
     if (g_lookback) pb |= 0x0080;
@@ -3008,7 +3018,7 @@ __declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi *api, Men
     if (!g_dir_override[0] && !mt6_claim("Menyoo")) return -1; // 0.9.57: another MT6 (the Kerosene addon) already runs
     G = api;
     { static bool ax; if (!ax) { ax = true; atexit(ffb_release); } }
-    if (info) { info->api_version = 3; info->name = "MTVI"; info->ver = "0.9.95"; info->author = "Martin + Claude"; info->desc = "Manual Transmission cho GTA VI"; }
+    if (info) { info->api_version = 3; info->name = "MTVI"; info->ver = "1.0"; info->author = "Martin + Claude"; info->desc = "Manual Transmission cho GTA VI"; }
     if (g_inited) { cfg_load(); build_menu(); mlog("MTVI re-initialised (menu rebuilt)"); return 0; }
     g_inited = true;
     HMODULE self; GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCSTR)menyoo_plugin_init, &self);
@@ -3021,7 +3031,7 @@ __declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi *api, Men
     bool fresh = GetFileAttributesA(g_ini) == INVALID_FILE_ATTRIBUTES;
     if (fresh) { C.lang = PRIMARYLANGID(GetUserDefaultUILanguage()) != LANG_VIETNAMESE; ini_wi("lang", C.lang); }
     { cfg_load(); if (fresh) g_cfg_dirty = 1; if (g_cfg_dirty) { g_cfg_dirty = 0; cfg_save(); } }
-    mlog("MTVI 0.9.95 starting (%s, API v%u, %u bytes)", g_dir_override[0] ? "Kerosene addon" : "Menyoo plugin", api->api_version, api->struct_size);
+    mlog("MTVI 1.0 starting (%s, API v%u, %u bytes)", g_host_kero ? "Kerosene addon" : g_dir_override[0] ? "on ViceHook alone" : "Menyoo plugin", api->api_version, api->struct_size);
     g_tls = TlsAlloc(); g_tls_dt = TlsAlloc();
     dump_rvas();
     g_hook_err = install_hook();
@@ -3034,6 +3044,7 @@ __declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi *api, Men
     g_xi_hooked = a != 0;
     if (!g_xi_hooked) mlog("xinput: no XInput import to take (larp-type layer) - the wheel's game buttons and the engine start go through the keyboard bindings");
     if (!g_xi_hooked && !g_host_vodka) { // 0.9.68: LMB / larp drive the DualSense themselves - mute it while the wheel drives
+        { static const char *LAY[2] = {"tequila_native.dll", "larp_runtime.dll"}; for (int i = 0; i < 2; i++) { HMODULE m = GetModuleHandleA(LAY[i]); if (m) { exe = m; g_layer_dll = true; mlog("pad: the port drives the DualSense from %s", LAY[i]); break; } } } // 0.9.99
         int w1 = iat_hook(exe, "kernel32.dll", "WriteFile", (void*)my_wf, (void**)&real_wf);
         int w2 = iat_hook(exe, "ntdll.dll", "NtWriteFile", (void*)my_nwf, (void**)&real_nwf);
         int w3 = iat_hook(exe, "kernel32.dll", "DeviceIoControl", (void*)my_dio, (void**)&real_dio);
@@ -3041,6 +3052,9 @@ __declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi *api, Men
         int o1 = iat_hook(exe, "kernel32.dll", "GetOverlappedResultEx", (void*)my_gor, (void**)&real_gor);   // before ReadFile: both or none
         int o2 = o1 ? iat_hook(exe, "kernel32.dll", "ReadFile", (void*)my_rf, (void**)&real_rf) : 0;
         mlog("pad overlay hooks: GetOverlappedResultEx %d, ReadFile %d", o1, o2); }
+    else { // 1.0: VODKA writes the DualSense's rumble itself too, beside XInput
+        int w1 = iat_hook(exe, "kernel32.dll", "WriteFile", (void*)my_wf, (void**)&real_wf), w2 = iat_hook(exe, "ntdll.dll", "NtWriteFile", (void*)my_nwf, (void**)&real_nwf), w3 = iat_hook(exe, "kernel32.dll", "DeviceIoControl", (void*)my_dio, (void**)&real_dio);
+        mlog("pad quiet hooks: WriteFile %d, NtWriteFile %d, DeviceIoControl %d", w1, w2, w3); }
     cam_key_init();
     CreateThread(NULL, 0, ps5mod_thread, NULL, 0, NULL); // 0.9.74: on VODKA too
     if (!first_gs) first_gs = real_gs; if (!first_gc) first_gc = real_gc;
@@ -3049,7 +3063,7 @@ __declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi *api, Men
     CreateThread(NULL, 0, xinput_guard, NULL, 0, NULL);
     if (ini_ri("loadfind", 0)) { g_lr_on = 1; CreateThread(NULL, 0, lr_writer, NULL, 0, NULL); }
     build_menu();
-    if (!g_hook_err) G->notify("MTVI", L("Đã sẵn sàng", "Ready"), g_menu_path);
+    if (!g_hook_err && (g_host_kero || !g_dir_override[0])) G->notify("MTVI", L("Đã sẵn sàng", "Ready"), g_menu_path);
     return 0;
 }
 
@@ -3483,7 +3497,8 @@ __declspec(dllexport) void menyoo_plugin_tick(void) {
         mlog("gear %d rpm %.0f share %.2f mode %d held %d clutch %.2f thr(pedal) %.2f", g_show_gear, g_show_rpm, g_show_share, C.mode, g_held, g_in.clutch, g_in.throttle); }
 }
 
-BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p) { (void)h; if (r == DLL_PROCESS_DETACH) ffb_release(); (void)p; return TRUE; }
+static void solo_attach(HMODULE me), solo_detach(void);
+BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID p) { if (r == DLL_PROCESS_ATTACH) solo_attach(h); if (r == DLL_PROCESS_DETACH) { ffb_release(); if (!p) solo_detach(); } return TRUE; }
 __declspec(dllexport) void menyoo_plugin_shutdown(void) {
     // The DLL is pinned: hooks stay in place but pass through when disabled.
     C.enabled = 0; g_player = 0; g_cab_live = 0; g_cab_rec = 0; ffb_release();
@@ -3641,10 +3656,12 @@ static u64 cabin_record(Ent v, u64 ent) {
     int i = idx; for (int p = 0; p < np; p++) { if (i < cnt[p]) { mlog("cabin wheel: bone %d of %d (%s) at %.2f %.2f %.2f", idx, bones, how, l[0], l[1], l[2]); return at[p] + (u64)i * 0x50; } i -= cnt[p]; }
     return 0; }
 #include "mtvi_feat.h"
+static bool hd_owns(void); static void hd_tick(bool in, Ent v), hd_off(void);
 static void cabin_tick(bool in, Ent v, u64 ent) { // script fiber, every frame
     static u64 car, since, rain_t, rep; u64 t = now_ms();
     if (t - rain_t > 1000) { rain_t = t; if (n_has(0x3ECFDDB46CE4A0B3ull)) { u64 *r = nat(0x3ECFDDB46CE4A0B3ull, 0, NULL); float f = 0; if (r) memcpy(&f, r, 4); if (isfinite(f)) g_rain = clampf(f, 0, 1); } }
     { static u64 kc, ks; if (!in || !ptr_ok(ent)) kc = 0; else if (ent != kc) { kc = ent; ks = t; } else if (ks && t - ks > 600) { ks = 0; car_enter(v); } } // 0.9.79
+    if (hd_owns()) { g_cab_live = 0; g_cab_rec = 0; car = 0; return; } // 0.9.96: the driver animation turns the cabin wheel itself
     if (!in || !ptr_ok(ent) || !C.enabled || !C.cabin_wheel) { g_cab_live = 0; g_cab_rec = 0; car = 0; return; }
     if (ent != car) { car = ent; since = t; g_cab_live = 0; g_cab_rec = 0; return; }
     if (since && t - since > 1500) { since = 0; if (!C.cabin_wheel) { return; } // one look per car, once it has settled
@@ -3745,19 +3762,21 @@ static int ui_key_wait; static void hud_edit_open(void), ui_test_open(void), rep
 #include <hidsdi.h>
 #include <hidpi.h>
 #include "mtvi_mouse.h"
+#include "mtvi_keys.h"
 #include "mtvi_snd.h"
 #include "mtvi_leds.h"
 static float uW = 1920, uH = 1080, uS = 1, uX, uY; static void U_rect(float x, float y, float w, float h, u32 c), U_poly(const float *p, int n, u32 c), U_skew(float x, float y, float w, float h, u32 c), U_text(const char *s, float x, float mid, float px, u32 c, int al, int f); static bool ga_btn(int a);
 typedef struct { u32 bg, bar, card, line, line2, fg, dim, acc, on, acct, rim, off; } UiTheme; static UiTheme UT;
 static void snd_play(const unsigned char *w, int n, float vol);
 #include "mtvi_car.h"
+#include "mtvi_hd.h"
 #include "mtvi_cam.h"
 #include "mtvi_cv.h"
 #include "mtvi_dash.h"
 #include "mtvi_extra.h"
 static void report_zip(void) { // log and settings only, packed with Windows' own tar
     char d[MAX_PATH], c[MAX_PATH * 3]; snprintf(d, sizeof d, "%s\\MTVI_bao_loi.zip", g_dir); DeleteFileA(d); cfg_save(); snprintf(c, sizeof c, "tar.exe -a -cf \"%s\" -C \"%s\" mt6.log mt6.ini", d, g_dir); STARTUPINFOA si = {sizeof si}; PROCESS_INFORMATION pi; si.dwFlags = STARTF_USESHOWWINDOW;
-    if (CreateProcessA(NULL, c, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); mlog("report: %s", d); ui_say(L("Đã gói vào MTVI_bao_loi.zip, nằm trong thư mục addon martin.mt6.", "Packed as MTVI_bao_loi.zip in the martin.mt6 addon folder.")); } else ui_say(L("Không gói được.", "Could not pack it.")); }
+    if (CreateProcessA(NULL, c, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); mlog("report: %s", d); ui_say(L("Đã gói vào MTVI_bao_loi.zip, nằm trong thư mục cài đặt của MTVI.", "Packed as MTVI_bao_loi.zip in MTVI's settings folder.")); } else ui_say(L("Không gói được.", "Could not pack it.")); }
 #include "mtvi_rows.h"
 #include "mtvi_ui.h"
 static MenyooPluginApi g_kapi;
@@ -3778,31 +3797,37 @@ static void KEROSENE_CALL k_tick(void *u, double dt) {
     (void)u; (void)dt;
     g_fiber_tid = GetCurrentThreadId();
     g_k_menu = K->get_state && (K->get_state(K->context) & KEROSENE_STATE_MENU_OPEN);
+    nw_tick();
     kq_flush();
     k_update_state();
     menyoo_plugin_tick();
-    { bool dn = g_driving_now && g_k_veh; vel_tick(dn, g_kv); if (dn) { g_kv_a = g_kv.a; g_kv_b = g_kv.b; } snd_tick(dn); led_tick(dn); lights_tick(dn, g_kv); carfn_tick(dn, g_kv); eng_tick(dn); trip_tick(dn, g_kv); damage_tick(dn, g_kv); health_tick(dn, g_kv); hold_tick(dn, g_kv); ctl_tick(dn); cam_tick(dn, g_kv); Phys ph; AcquireSRWLockShared(&g_dtlock); ph = g_phys; ReleaseSRWLockShared(&g_dtlock); simhub_tick(dn, &ph); dash_frame(dn, g_kv); }
+    { bool dn = g_driving_now && g_k_veh; vel_tick(dn, g_kv); if (dn) { g_kv_a = g_kv.a; g_kv_b = g_kv.b; } snd_tick(dn); led_tick(dn); lights_tick(dn, g_kv); carfn_tick(dn, g_kv); eng_tick(dn); trip_tick(dn, g_kv); damage_tick(dn, g_kv); health_tick(dn, g_kv); hold_tick(dn, g_kv); ctl_tick(dn); hd_tick(dn, g_kv); cam_tick(dn, g_kv); Phys ph; AcquireSRWLockShared(&g_dtlock); ph = g_phys; ReleaseSRWLockShared(&g_dtlock); simhub_tick(dn, &ph); dash_frame(dn, g_kv); }
     ui_frame();
 }
 static void KEROSENE_CALL k_effects_off(void *u, const KeroEventV1 *e) { (void)u; (void)e; /* Turn Everything Off: MT6 stays as the player set it (a gearbox, not a cheat) */ }
 
+static volatile int g_kero_saw; // Kerosene has looked at MTVI
 __declspec(dllexport) int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1 *out) {
+    g_kero_saw = 1;
     out->abi_major = KEROSENE_ADDON_ABI_MAJOR; out->abi_minor = KEROSENE_ADDON_ABI_MINOR;
     snprintf(out->id, sizeof out->id, "martin.mt6");
     snprintf(out->name, sizeof out->name, "MTVI by Martin Pham");
-    snprintf(out->version, sizeof out->version, "0.9.95");
+    snprintf(out->version, sizeof out->version, "1.0");
     return KEROSENE_OK;
 }
+static void pick_dir(char *o, const char *kero);
+static int32_t host_start(const KeroseneApiV1 *api, const char *kero_dir);
 __declspec(dllexport) int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1 *api) {
     if (!api || api->abi_major != KEROSENE_ADDON_ABI_MAJOR) return KEROSENE_UNSUPPORTED_ABI;
-    if (!mt6_claim("Kerosene")) { api->log(api->context, KEROSENE_LOG_WARNING, "another MTVI (Menyoo's) already runs in this game - this one stays off"); return KEROSENE_ERROR; }
-    K = api;
-    if (!vh_load()) { api->log(api->context, KEROSENE_LOG_ERROR, "ViceHook.dll not found"); return KEROSENE_ERROR; }
-    g_kth_n = 0;
+    if (!mt6_claim("Kerosene")) { api->log(api->context, KEROSENE_LOG_WARNING, "another MTVI already runs in this game - this one stays off"); return KEROSENE_ERROR; }
     char dd[MAX_PATH] = {0};
-    if (api->get_data_dir && api->get_data_dir(api->context, dd, sizeof dd) == KEROSENE_OK && dd[0]) strncpy(g_dir_override, dd, MAX_PATH - 1);
-    else { HMODULE self; GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)kerosene_addon_init, &self); GetModuleFileNameA(self, g_dir_override, MAX_PATH); char *s = strrchr(g_dir_override, '\\'); if (s) *s = 0; }
-    g_menu_path = "F4 > Addons > MTVI";
+    if (!api->get_data_dir || api->get_data_dir(api->context, dd, sizeof dd) != KEROSENE_OK) dd[0] = 0;
+    return host_start(api, dd);
+}
+static int32_t host_start(const KeroseneApiV1 *api, const char *kero_dir) { // kero_dir NULL: no Kerosene
+    if (!vh_load()) { api->log(api->context, KEROSENE_LOG_ERROR, "ViceHook.dll not found"); return KEROSENE_ERROR; }
+    K = api; g_kth_n = 0; pick_dir(g_dir_override, kero_dir);
+    g_menu_path = kero_dir ? "F4 > Addons > MTVI" : ""; g_host_kero = kero_dir != NULL;
     memset(&g_kapi, 0, sizeof g_kapi);
     g_kapi.api_version = 2; g_kapi.struct_size = sizeof g_kapi;
     g_kapi.log = ks_log; g_kapi.notify = ks_notify; g_kapi.game_base = ks_game_base; g_kapi.lookup_rva = ks_lookup_rva;
@@ -3815,13 +3840,14 @@ __declspec(dllexport) int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneAp
     ui_init(); g_roll = ini_ri("hill_roll", 0); g_rev_hold = ini_rf("rev_hold", 2.0f); g_dr = ini_ri("drive_kind", 0); for (int q = 0; q < 5; q++) g_dr_btn[q] = ini_ri(DR_KEY[q], 0); g_ah = ini_ri("auto_hold", 1); if (g_ah < 0 || g_ah > 2) g_ah = 1; if (g_ah) g_ah_last = g_ah;
     if (ini_ri("v0985", 0) == 0) { ini_wi("v0985", 1); // Martin's rim: the layout he set in LMB 0.8.1 (paddles D / R, indicators on 2 and 3) carried to his other builds, once
         if (!g_dr_btn[0] && !g_dr_btn[1] && C.gbind[GA_HANDBRAKE] == 32 && C.gbind[GA_IND_L] == 13 && C.gbind[GA_IND_R] == 14) { g_dr_btn[0] = 14; g_dr_btn[1] = 13; ini_wi("dr_d", 14); ini_wi("dr_r", 13); C.gbind[GA_IND_L] = 2; C.gbind[GA_IND_R] = 3; if (!C.bind[CL_WHEEL][B_UP].type) C.bind[CL_WHEEL][B_UP] = (Bind){2, 13}; if (!C.bind[CL_WHEEL][B_DOWN].type) C.bind[CL_WHEEL][B_DOWN] = (Bind){2, 12}; C.mode = MODE_AUTO; g_dr = 1; ini_wi("drive_kind", 1); cfg_save(); mlog("lever: paddles D / R, indicators moved to 2 and 3"); } }
-    g_hb_tog = ini_ri("hb_toggle", 1); g_creep = ini_rf("idle_creep", 0.8f); if (ini_ri("v0982", 0) == 0) { ini_wi("v0982", 1); g_creep = 0.8f; ini_wf("idle_creep", g_creep); } dash_init(); input_hooks();
+    g_hb_tog = ini_ri("hb_toggle", 1); g_creep = ini_rf("idle_creep", 0.8f); if (ini_ri("v0982", 0) == 0) { ini_wi("v0982", 1); g_creep = 0.8f; ini_wf("idle_creep", g_creep); } dash_init(); input_hooks(); nw_put();
     api->register_tick(api->context, k_tick, NULL);
-    if (KEROSENE_API_HAS(api, subscribe)) api->subscribe(api->context, KEROSENE_EVENT_EFFECTS_OFF, k_effects_off, NULL);
+    if (KEROSENE_API_HAS(api, subscribe) && api->subscribe) api->subscribe(api->context, KEROSENE_EVENT_EFFECTS_OFF, k_effects_off, NULL);
     return KEROSENE_OK;
 }
 __declspec(dllexport) void KEROSENE_CALL kerosene_addon_shutdown(void) {
     // switched off in Addon Settings: the stock gearbox, as Menyoo's shutdown does; switched on again -> init re-runs
-    if (on_fiber()) cam_off(); g_simhub = 0; trk_close(); ui_close(false); mouse_stop(); led_stop(); PlaySoundA(NULL, NULL, 0);
+    g_k_menu = 0; g_v_menu = 0; if (on_fiber()) { cam_off(); hd_off(); } g_simhub = 0; trk_close(); ui_close(false); mouse_stop(); led_stop(); PlaySoundA(NULL, NULL, 0);
     menyoo_plugin_shutdown();
 }
+#include "mtvi_solo.h"

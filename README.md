@@ -33,9 +33,12 @@ Steering wheel and manual transmission mod for GTA VI on PC (offline ports). By 
 
 ## You need
 
-- The Xbox 1.0.2.1 build of the game on one of these ports: VODKA, Larp More Better, LarpSandwich, LarpCity, Tequila.
-- [Kerosene](https://github.com/ACDevkit/Kerosene) 0.10.0 or newer and [ViceHook](https://github.com/0x000NULL/vicehook) in the game's `mods` folder.
+- The Xbox 1.0.2.1 build of the game on a port MTVI supports: **VODKA, Larp More Better or Tequila**. LarpSandwich and LarpCity are recognised too.
+- [ViceHook](https://github.com/0x000NULL/vicehook/releases) in the game's `mods` folder. Larp More Better 0.9 brings its own beside the game.
+- **Kerosene is optional** since 1.0. With it, MTVI also shows up under F4 > Addons. Without it, MTVI runs by itself.
 - Wheel Bridge switched off. Two mods driving one wheel will fight.
+
+> MTVI has only been tried on the ports that exist today and are listed here. A port that comes out later, or a new version of one, may need an MTVI update before it works.
 
 ## Install
 
@@ -56,17 +59,22 @@ MOZA rev lights need Pit House closed, because it holds the wheel's port. Test t
 
 ## What has been tested
 
+| Port | Status |
+|---|---|
+| Tequila 0.7.1 | Driven in game, with Kerosene and without it |
+| Larp More Better 0.8.1, 0.9.0 | Driven in game on earlier versions of MTVI |
+| VODKA | Driven in game on earlier versions of MTVI |
+| LarpSandwich, LarpCity | Recognised, little tested |
+
 | Hardware | Status |
 |---|---|
 | MOZA R3 with SR-P Lite pedals | Works in game |
 | Other MOZA bases | Not tested |
 | Logitech, Thrustmaster, others | Not tested, testers welcome |
 
-MTVI has been driven on VODKA, Larp More Better 0.8.1 and 0.9.0, and Tequila 0.7.1, always with the same wheel (MOZA R3). Driver camera, SimHub output, head tracking and damage feel have mostly been tried in simulation, so reports help.
+Driver camera, SimHub output, head tracking, damage feel and the driver's hands on the wheel have mostly been tried in simulation, so reports help.
 
-New in 0.9.95: on Tequila the horn and look-behind go to the game by name instead of through keys, and the arrow keys of Kerosene's menu no longer reach the game. Tried in game on Tequila; the same arrow key change on Larp More Better 0.9.0 has not been driven yet.
-
-If something breaks, open **Tools** in the MTVI panel, make a report, and attach `MTVI_bao_loi.zip` to an issue.
+If something breaks, open **Tools** in the MTVI panel, make a report, and attach `MTVI_bao_loi.zip` to an issue. Say which port and which wheel you use.
 
 ## Credits
 

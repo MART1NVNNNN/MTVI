@@ -1,30 +1,39 @@
-﻿MTVI 0.9.95 - HƯỚNG DẪN CÀI CHO NGƯỜI MỚI
+﻿MTVI 1.0 - HƯỚNG DẪN CÀI CHO NGƯỜI MỚI
 =========================================
-Không cần biết code. Chỉ bấm đúp hai lần: cài Kerosene trước, rồi cài MTVI.
+Không cần biết code. Cài ViceHook trước (hoặc Kerosene, đã có sẵn ViceHook), rồi cài MTVI.
 
 TRƯỚC KHI CÀI
-  - Game đã chạy được trên máy bằng một trong các bản port:
-    VODKA, Vodka Continued, Larp More Better (LMB), LarpSandwich, LarpCity, Tequila.
+  - Game đã chạy được trên máy bằng bản port mà MTVI hỗ trợ:
+    VODKA, Larp More Better (LMB) hoặc Tequila.
+    LarpSandwich và LarpCity cũng nhận ra được, nhưng mới thử ít.
+    MTVI mới chỉ thử trên những bản port hiện có. Port ra sau này có thể phải chờ cập nhật.
   - Vô lăng đã cắm và bật nguồn.
   - Đang dùng Wheel Bridge thì lấy WheelBridge.asi ra khỏi thư mục mods trước.
     Hai mod cùng điều khiển một vô lăng sẽ giành nhau.
 
 
-PHẦN 1 - KEROSENE  (bấm F4 đã ra menu Kerosene rồi thì bỏ qua)
+PHẦN 1 - VICEHOOK  (trong thư mục mods đã có ViceHook.dll thì bỏ qua)
+  Larp More Better 0.9 có sẵn ViceHook cạnh file game: bỏ qua phần 1.
+
+  Cách A: chỉ cài ViceHook
+  B1. Tắt game và launcher.
+  B2. Mở  https://github.com/0x000NULL/vicehook/releases  tải file zip mới nhất.
+  B3. Bấm chuột phải vào file zip > Extract All, rồi bấm đúp  install.bat  bên trong.
+  B4. Nó hỏi thì chọn đúng bản game của bạn.
+
+  Cách B: cài Kerosene (menu mod, có sẵn ViceHook bên trong)
   B1. Tắt game và launcher.
   B2. Mở  https://github.com/ACDevkit/Kerosene/releases
       tải file zip có tên kết thúc bằng  -larp.zip
-      (dùng chung cho các bản port ở trên, đã có sẵn ViceHook bên trong).
-  B3. Bấm chuột phải vào file zip > Extract All (Giải nén tất cả).
-      Đừng giải nén vào thư mục game, để ở Downloads là được.
-  B4. Mở thư mục vừa giải nén, bấm đúp  install.bat
-  B5. Bấm phím 1 để nó tự tìm game. Có nhiều bản thì chọn bản của bạn.
-  B6. Vào game bấm F4. Hiện menu là xong phần 1.
+  B3. Bấm chuột phải vào file zip > Extract All, rồi bấm đúp  install.bat  bên trong.
+  B4. Bấm phím 1 để tự tìm game rồi chọn bản của bạn. Vào game, F4 mở menu.
+
+  Chọn một trong hai cách là đủ. MTVI không bắt buộc có Kerosene.
 
 
 PHẦN 2 - MTVI
   B1. Tắt game và launcher.
-  B2. Bấm chuột phải vào MTVI_0.9.95.zip > Extract All.
+  B2. Bấm chuột phải vào MTVI_1.0.zip > Extract All.
   B3. Mở thư mục vừa giải nén, bấm đúp  INSTALL_MTVI.bat
       Windows có thể cảnh báo vì file không có chữ ký số. Bat chỉ là file chữ,
       bấm chuột phải > Edit để đọc trước khi chạy cũng được.
@@ -52,20 +61,19 @@ THƯ MỤC MODS NẰM Ở ĐÂU?
 
 CÀI BẰNG TAY (nếu không muốn chạy bat)
   Chép  files\MTVI.asi   vào   mods\
-  Chép  files\skins      vào   mods\Kerosene\addons\martin.mt6\
-        (chưa có thư mục addons và martin.mt6 thì tự tạo)
+  Chép  files\skins      vào   mods\MTVI\
+        (chưa có thư mục MTVI thì tự tạo)
   Xong sẽ có:
      mods\ViceHook.dll
-     mods\Kerosene.asi
-     mods\Kerosene\
      mods\MTVI.asi
-     mods\Kerosene\addons\martin.mt6\skins\
+     mods\MTVI\skins\
+  Có Kerosene thì skins cũng có thể nằm ở  mods\Kerosene\addons\martin.mt6\
 
 
 LẦN ĐẦU VÀO GAME
   B1. Lên một chiếc xe.
   B2. Bấm End để mở bảng MTVI (VODKA là Page Down).
-      Cũng có trong menu Kerosene: F4 > Addons > MTVI.
+      Có Kerosene thì cũng mở được ở F4 > Addons > MTVI.
   B3. Làm theo phần thiết lập vô lăng: xoay vô lăng, đạp bàn đạp khi được hỏi.
   B4. Vô lăng tự kéo ra xa tâm thì bật  Lực > Đảo chiều lực.
   B5. Gán còi, đèn, camera, sang số ở trang Nút bấm.
@@ -73,10 +81,9 @@ LẦN ĐẦU VÀO GAME
 
 
 KHÔNG CHẠY?
-  Bấm F4 không ra gì
-     Kerosene chưa chạy. Làm lại phần 1, xem đã đúng thư mục mods chưa.
-  F4 có menu nhưng trong Addons không có MTVI
-     Kerosene.asi và MTVI.asi phải nằm chung một thư mục mods.
+  Bấm End không ra gì
+     Chờ vào game đi lại được rồi bấm lại (VODKA là Page Down).
+     Vẫn không ra: ViceHook.dll và MTVI.asi phải nằm chung một thư mục mods.
   Bàn đạp không ăn hoặc bị ngược
      Chạy lại phần thiết lập vô lăng trong bảng MTVI.
   Đèn vòng tua MOZA không sáng

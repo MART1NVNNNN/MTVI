@@ -33,9 +33,12 @@ Mod lái xe bằng vô lăng cho GTA VI trên PC (bản port chơi offline). By 
 
 ## Cần có trước
 
-- Game đúng bản Xbox 1.0.2.1 chạy bằng một trong các port: VODKA, Larp More Better, LarpSandwich, LarpCity, Tequila.
-- [Kerosene](https://github.com/ACDevkit/Kerosene) từ 0.10.0 trở lên và [ViceHook](https://github.com/0x000NULL/vicehook) đã nằm trong thư mục `mods` của game.
+- Game đúng bản Xbox 1.0.2.1 chạy bằng port mà MTVI hỗ trợ: **VODKA, Larp More Better hoặc Tequila**. LarpSandwich và LarpCity cũng nhận ra được.
+- [ViceHook](https://github.com/0x000NULL/vicehook/releases) nằm trong thư mục `mods` của game. Larp More Better 0.9 có sẵn ViceHook cạnh file game.
+- **Không bắt buộc có Kerosene** từ bản 1.0. Có Kerosene thì MTVI hiện thêm trong F4 > Addons, không có thì MTVI tự chạy.
 - Đang dùng Wheel Bridge thì tắt nó đi. Hai mod cùng điều khiển vô lăng sẽ giành nhau.
+
+> MTVI mới chỉ được thử trên những bản port hiện có và được ghi ở đây. Port mới ra sau này, hoặc bản mới của một port, có thể phải chờ MTVI cập nhật mới chạy được.
 
 ## Cài đặt
 
@@ -56,15 +59,22 @@ Người mới thì làm theo [HUONG_DAN_CAI_VI.txt](HUONG_DAN_CAI_VI.txt), có 
 
 ## Đã thử tới đâu
 
+| Bản port | Tình trạng |
+|---|---|
+| Tequila 0.7.1 | Đã chạy trong game, có Kerosene và không có Kerosene |
+| Larp More Better 0.8.1, 0.9.0 | Đã chạy trong game với các bản MTVI trước |
+| VODKA | Đã chạy trong game với các bản MTVI trước |
+| LarpSandwich, LarpCity | Nhận ra được, mới thử ít |
+
 | Thiết bị | Tình trạng |
 |---|---|
 | MOZA R3, bàn đạp SR-P Lite | Đã chạy trong game |
 | MOZA khác | Chưa thử |
 | Logitech, Thrustmaster, hãng khác | Chưa thử, cần người thử giúp |
 
-Bản 0.9.87 đã chạy thực tế trên Larp More Better 0.8.1, các bản sau đó thêm đồng hồ neon, nút đề máy, rồ ga khi kéo phanh tay, đèn sang số tự học và tiếng turbo, mới thử bằng mô phỏng. Các chức năng mới như camera ghế lái, SimHub, theo dõi đầu và xe móp lái lệch mới thử bằng mô phỏng.
+Camera ghế lái, SimHub, theo dõi đầu, xe móp lái lệch và tay cầm vô lăng phần lớn mới thử bằng mô phỏng.
 
-Gặp lỗi thì mở **Công cụ** trong bảng MTVI, đóng gói báo lỗi, rồi gửi file `MTVI_bao_loi.zip` vào mục **Issues**.
+Gặp lỗi thì mở **Công cụ** trong bảng MTVI, đóng gói báo lỗi, rồi gửi file `MTVI_bao_loi.zip` vào mục **Issues**. Nhớ ghi bạn dùng bản port nào, vô lăng gì.
 
 ## Ghi công
 

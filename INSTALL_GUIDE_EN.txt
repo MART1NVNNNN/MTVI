@@ -1,29 +1,39 @@
-﻿MTVI 0.9.95 - INSTALL GUIDE FOR BEGINNERS
+﻿MTVI 1.0 - INSTALL GUIDE FOR BEGINNERS
 =========================================
-No coding needed. It is two double-clicks: first Kerosene, then MTVI.
+No coding needed. First ViceHook (or Kerosene, which brings it), then MTVI.
 
 BEFORE YOU START
-  - The game already runs on your PC with one of these ports:
-    VODKA, Vodka Continued, Larp More Better (LMB), LarpSandwich, LarpCity, Tequila.
+  - The game already runs on your PC with a port MTVI supports:
+    VODKA, Larp More Better (LMB) or Tequila.
+    LarpSandwich and LarpCity are recognised too, but little tested.
+    MTVI has only been tried on the ports that exist today. A newer port may need an update.
   - Your steering wheel is plugged in and turned on.
   - If you use Wheel Bridge, take WheelBridge.asi out of the mods folder first.
     Two mods driving one wheel will fight.
 
 
-PART 1 - KEROSENE  (skip it if F4 already opens the Kerosene menu)
+PART 1 - VICEHOOK  (skip it if ViceHook.dll is already in the mods folder)
+  Larp More Better 0.9 brings its own ViceHook beside the game: skip Part 1.
+
+  Choice A: ViceHook alone
+  1. Close the game and its launcher.
+  2. Open  https://github.com/0x000NULL/vicehook/releases  and download the newest zip.
+  3. Right-click the zip > Extract All, then double-click  install.bat  in it.
+  4. Pick your game when it asks.
+
+  Choice B: Kerosene (a mod menu, ViceHook is inside it)
   1. Close the game and its launcher.
   2. Open  https://github.com/ACDevkit/Kerosene/releases
      and download the zip whose name ends in  -larp.zip
-     (it is for all the ports above, and ViceHook is inside it).
-  3. Right-click the zip > Extract All. Not into the game folder; Downloads is fine.
-  4. Open the extracted folder and double-click  install.bat
-  5. Press 1 (find my game). If it lists more than one, pick yours.
-  6. Start the game and press F4. If the menu opens, Part 1 is done.
+  3. Right-click the zip > Extract All, then double-click  install.bat  in it.
+  4. Press 1 (find my game) and pick yours. In the game, F4 opens the menu.
+
+  One of the two is enough. MTVI does not need Kerosene.
 
 
 PART 2 - MTVI
   1. Close the game and its launcher.
-  2. Right-click MTVI_0.9.95.zip > Extract All.
+  2. Right-click MTVI_1.0.zip > Extract All.
   3. Open the extracted folder and double-click  INSTALL_MTVI.bat
      Windows may warn you, because the file is not signed. It is plain text:
      right-click > Edit to read it before you run it.
@@ -51,20 +61,19 @@ WHERE IS THE MODS FOLDER?
 
 INSTALL BY HAND (if you do not want to run the bat)
   Copy  files\MTVI.asi   into   mods\
-  Copy  files\skins      into   mods\Kerosene\addons\martin.mt6\
-        (make the folders addons and martin.mt6 if they are missing)
+  Copy  files\skins      into   mods\MTVI\
+        (make the folder MTVI if it is missing)
   You end up with:
      mods\ViceHook.dll
-     mods\Kerosene.asi
-     mods\Kerosene\
      mods\MTVI.asi
-     mods\Kerosene\addons\martin.mt6\skins\
+     mods\MTVI\skins\
+  With Kerosene the skins may also be in  mods\Kerosene\addons\martin.mt6\
 
 
 FIRST TIME IN THE GAME
   1. Get in a car.
   2. Press End to open the MTVI panel (Page Down on VODKA).
-     It is also in the Kerosene menu: F4 > Addons > MTVI.
+     With Kerosene it is also under F4 > Addons > MTVI.
   3. Follow the wheel setup: turn the wheel and press the pedals when asked.
   4. The rim pulls away from centre? Turn on  Force > Invert force.
   5. Bind horn, lights, camera and shifting on the Buttons page.
@@ -72,10 +81,9 @@ FIRST TIME IN THE GAME
 
 
 IT DOES NOT WORK
-  F4 opens nothing
-     Kerosene is not running. Do Part 1 again and check the mods folder.
-  F4 works, but there is no MTVI under Addons
-     Kerosene.asi and MTVI.asi must be in the same mods folder.
+  End opens nothing
+     Wait until you can walk around, then press it again (Page Down on VODKA).
+     Still nothing: ViceHook.dll and MTVI.asi must be in the same mods folder.
   The pedals do nothing or are swapped
      Run the wheel setup in the panel again.
   MOZA rev lights stay dark

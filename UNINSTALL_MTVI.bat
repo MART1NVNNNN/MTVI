@@ -38,17 +38,25 @@ call set "M=%%M%K%%%"
 goto work
 :manual
 echo.
-echo Khong thay game co Kerosene. MTVI can Kerosene va ViceHook, hay cai hai mon do truoc.
-echo No game with Kerosene found. MTVI needs Kerosene and ViceHook, install those first.
+echo Khong thay game co ViceHook. MTVI can ViceHook, hay cai no truoc. Kerosene co hay khong deu duoc.
+echo No game with ViceHook found. MTVI needs ViceHook, install it first. Kerosene is optional.
+echo ViceHook: https://github.com/0x000NULL/vicehook/releases
 echo.
 echo Neu da cai roi: keo thu muc mods cua game tha vao file bat nay.
-echo If you have them: drag the game's mods folder onto this bat file.
+echo If you have it: drag the game's mods folder onto this bat file.
 goto stop
 :running
 echo Tat game va launcher truoc roi chay lai. / Close the game and its launcher, then run this again.
 goto stop
 :work
-set "A=%M%\Kerosene\addons\martin.mt6"
+set "A1=%M%\Kerosene\addons\martin.mt6"
+set "A2=%M%\MTVI"
+set "A=%A2%"
+if exist "%M%\Kerosene.asi" set "A=%A1%"
+if exist "%A2%\skins\" set "A=%A2%"
+if exist "%A1%\skins\" set "A=%A1%"
+if exist "%A2%\mt6.ini" set "A=%A2%"
+if exist "%A1%\mt6.ini" set "A=%A1%"
 set "B=%A%\backup"
 echo Dang chon / Selected: %M%
 echo.
@@ -106,7 +114,7 @@ popd
 exit /b
 :try
 if not exist "%~f1\" exit /b
-if not exist "%~f1\Kerosene.asi" if not exist "%~f1\Kerosene\" exit /b
+if not exist "%~f1\ViceHook.dll" if not exist "%~f1\..\ViceHook.dll" if not exist "%~f1\Kerosene.asi" if not exist "%~f1\MTVI.asi" exit /b
 set "DUP="
 for /l %%i in (1,1,%N%) do call :same "%~f1" %%i
 if defined DUP exit /b

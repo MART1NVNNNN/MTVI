@@ -1,6 +1,6 @@
 # makes mtvi_rows.h: the panel's rows, texts (vi, en) and what each one is wired to. Only wired rows get in.
 import json
-d=json.load(open('rows.json', encoding='utf-8')); P=d['PAGES']; INFO=d['INFO']; OPT=d['OPT']
+d=json.load(open('rows.json')); P=d['PAGES']; INFO=d['INFO']; OPT=d['OPT']
 F=lambda var,**k:dict(g=f'C.{var}',s=f'C.{var} = v',**k)
 I=lambda var,**k:dict(g=f'C.{var}',s=f'C.{var} = (int)(v + 0.5f)',**k)
 G=lambda var,ini,**k:dict(g=f'{var}',s=f'{var} = (int)(v + 0.5f); ini_wi("{ini}", {var})',**k)
@@ -167,11 +167,21 @@ B.pop('eng')
 for r in P[6]['rows']:
     if r['k']=='engb': r['help']=['Đạp ga hoặc phanh cũng nổ máy','The gas or the brake starts it too']
 INFO['engb']=['Lên xe là máy luôn tắt. Đạp ga, giữ phanh một chút hoặc bấm nút này thì máy nổ, rồi xe mới chạy. Đang nổ mà bấm là tắt máy.','The engine is always off when you get in. Press the gas, hold the brake a moment or press this button and it starts; only then the car moves. Pressed again it stops the engine.']
+CB=[i for i,r in enumerate(P[7]['rows']) if r['k']=='cab'][0]
+add2(7,0,'gfp','t',['Góc nhìn thứ nhất của game','The game’s first person'],['Hết bị sáng quá khi chạy nhanh','No more over-bright view at speed'],['Khi bật Camera ghế lái thì MTVI gọi góc nhìn thứ nhất có sẵn của game thay cho camera riêng, nên ánh sáng luôn đúng. Chỉnh ghế, độ rộng và đầu lắc chỉ dùng cho camera riêng của MTVI. Xe nào game không cho thì MTVI tự dùng camera riêng.','With the driver camera on, MTVI asks for the game’s own first person instead of its own camera, so the light stays right. Seat, width and head movement belong to MTVI’s camera only. Where the game refuses, MTVI’s camera is used.'])
+add2(7,CB+2,'hands','t',['Tay cầm vô lăng','Hands on the wheel'],['Tay tài xế xoay theo vô lăng của bạn','The driver’s hands turn with your rim'],['Chỉ ở góc nhìn thứ nhất. Đánh lái nhiều thì từng tay buông ra rồi nắm lại, sang số thì với cần số hoặc bấm lẫy. Lần đầu lên mỗi xe chờ vài giây cho nó nhận xe. Từ Wheel Bridge của mrmJin, còn thử nghiệm.','In first person only. On big turns one hand at a time lets go and takes hold again; for a shift one goes to the stick or pulls a paddle. The first time in each car it needs a few seconds. From Wheel Bridge by mrmJin, experimental.'])
+add2(7,CB+3,'feet','t',['Chân đạp bàn đạp','Feet on the pedals'],['Chân đạp theo ga, phanh, côn của bạn','They work your gas, brake and clutch'],['Chỉ ở góc nhìn thứ nhất, nhìn xuống là thấy.','In first person, look down to see them.'])
+add2(7,CB+4,'hlet','s',['Tay buông vô lăng ở','Hands let go at'],['Đánh lái quá góc này thì đổi tay','Past this turn a hand moves'],['Nhỏ thì đổi tay sớm, lớn thì tay giữ lâu hơn.','Lower lets go sooner, higher holds on longer.'],min=40,max=90,step=5,unit='°')
+add2(7,CB+5,'hrim','s',['Tay: cỡ vành vô lăng','Hands: rim size'],['Tay chui vào trong hay hở ra thì kéo','If they sit inside or outside the rim'],['Nhớ riêng cho từng xe.','Kept for each car.'],min=-5,max=5,step=.5,unit=' cm')
+add2(7,CB+6,'hdep','s',['Tay: gần hay xa bạn','Hands: toward you'],['Tay nằm sau hay trước vành thì kéo','If they sit behind or in front of the rim'],['Nhớ riêng cho từng xe.','Kept for each car.'],min=-8,max=8,step=.5,unit=' cm')
+add2(7,CB+7,'seatc','t',['Nhớ ghế theo từng xe','Seat kept for each car'],['Chỉnh ghế xe nào thì xe đó nhớ','Each car keeps the seat you set'],['Gồm ghế cao thấp, tới lui, trái phải, nhìn chúi và chỗ đặt tay.','Height, forward, side, tilt and where the hands sit.'])
+add2(7,CB+8,'lang','s',['Liếc trái phải bằng D-pad','Look around with the D-pad'],['Cho camera ghế lái của MTVI. 0 là tắt','For MTVI’s driver camera. 0 is off'],['Giữ trái hoặc phải để liếc sang, nhả ra thì đầu quay về.','Hold left or right to look there; let go and the head turns back.'],min=0,max=120,step=5,unit='°')
+B.update(gfp=T_('g_hd_gfp'),hands=T_('g_hd_on'),feet=T_('g_hd_feet'),stick=T_('g_hd_stick'),hlet=W('g_hd_let'),hrim=W('g_hd_rim'),hdep=W('g_hd_dep'),seatc=T_('g_seatcar'),lang=W('g_c_lang'))
 # built-in values, shown on the slider and in the note; what depends on the wheel is worked out in ui_def()
 DF=dict(slaa=1,hbg=0,hbr=1,dsz=100,dbg=0,x0_7=.25,x0_8=0,x0_9=30,x0_10=92,x0_11=1,keep=.25,boost=0,soft=0,cs=1,csa=0,hs2=0,dz=0,stop=1,x1_0=80,x1_1=720,gain=100,heft=1,calm=1,kerb=1,surf=1,wet=1,shift=.3,hum=0,spin=.4,x2_1=12,x2_2=5.5,x2_4=1,
  sat=1.7,stand=1.9,damp=1,rack=.2,mass=0,dmg=0,thump=1,rear=.4,crest=1,air=0,absp=.6,hit=1,csp=0,clip=1,x3_0=1,x3_1=30,x3_2=1,x3_3=1,x3_4=1,x3_6=2,x3_7=.1,x3_8=40,x3_9=0,x3_10=0,x3_11=.6,weight=.7,awd=0,ratio=1,cyl=6,grip=.6,x4_2=.25,
  ah=1,rhold=2,hbt=1,roll=0,creep=.8,eb=0,hill=0,clu=0,bite=.5,shock=0,dnl=1.15,brv=1,x5_0=.6,x5_1=.92,x5_2=.3,x5_3=.55,x5_4=600,x5_5=.8,x5_6=1.2,x5_7=1.4,x5_8=.625,x5_10=130,x5_11=1,x5_12=0,
- cam=0,cfov=60,fcut=0,fhud=1,fov=0,sh=0,sf=0,look=.4,g=.5,cab=1,trk=0,ss=0,dn=0,sl2=.8,lim=20,rs=1,hh=1,hd=0,x6_0=0,x6_1=0,x6_2=0,x6_4=1,x6_5=.4,x6_6=1,x6_7=1,x6_8=.1,x6_9=0,
+ cam=0,gfp=0,hands=0,feet=0,stick=0,hlet=65,hrim=0,hdep=0,seatc=1,lang=70,cfov=60,fcut=0,fhud=1,fov=0,sh=0,sf=0,look=.4,g=.5,cab=1,trk=0,ss=0,dn=0,sl2=.8,lim=20,rs=1,hh=1,hd=0,x6_0=0,x6_1=0,x6_2=0,x6_4=1,x6_5=.4,x6_6=1,x6_7=1,x6_8=.1,x6_9=0,
  dash=1,indsnd=0,turbo=0,op=95,fp=0,sla=92,dim=0,phone=1,x7_3=85,x7_7=1,x8_0=90,x8_1=90,x8_2=0,simhub=0,snd=0,beep=0,grind=1,note=1)
 q=lambda s:'"'+s.replace('\\','\\\\').replace('"','\\"')+'"'
 rows=[];miss=set(B)
@@ -202,4 +212,4 @@ out+='static float ur_get(int id) { switch (id) {\n'+'\n'.join(get)+'\n  } retur
 keys=[r['k'] for p in P for r in p['rows'] if r['k'] in B]; assert not set(DF)-set(keys),set(DF)-set(keys)
 print('sliders without a fixed default:',[r['k'] for p in P for r in p['rows'] if r['k'] in B and r['type']=='s' and r['k'] not in DF])
 out+='static const float UD[UR_N] = {'+', '.join(f'{float(DF[k])}f' if k in DF else 'NAN' for k in keys)+'};\n'
-open('mtvi_rows.h','w', encoding='utf-8').write(out); print(len(rows),'rows',{p['name'][1]:sum(1 for r in p['rows'] if r['k'] in B) for p in P})
+open('mtvi_rows.h','w').write(out); print(len(rows),'rows',{p['name'][1]:sum(1 for r in p['rows'] if r['k'] in B) for p in P})

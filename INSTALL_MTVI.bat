@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Cai MTVI 0.9.95
+title Cai MTVI 1.0
 set "HERE=%~dp0"
 set "N=0"
 set "RUN="
@@ -38,20 +38,28 @@ call set "M=%%M%K%%%"
 goto work
 :manual
 echo.
-echo Khong thay game co Kerosene. MTVI can Kerosene va ViceHook, hay cai hai mon do truoc.
-echo No game with Kerosene found. MTVI needs Kerosene and ViceHook, install those first.
+echo Khong thay game co ViceHook. MTVI can ViceHook, hay cai no truoc. Kerosene co hay khong deu duoc.
+echo No game with ViceHook found. MTVI needs ViceHook, install it first. Kerosene is optional.
+echo ViceHook: https://github.com/0x000NULL/vicehook/releases
 echo.
 echo Neu da cai roi: keo thu muc mods cua game tha vao file bat nay.
-echo If you have them: drag the game's mods folder onto this bat file.
+echo If you have it: drag the game's mods folder onto this bat file.
 goto stop
 :running
 echo Tat game va launcher truoc roi chay lai. / Close the game and its launcher, then run this again.
 goto stop
 :work
-set "A=%M%\Kerosene\addons\martin.mt6"
+set "A1=%M%\Kerosene\addons\martin.mt6"
+set "A2=%M%\MTVI"
+set "A=%A2%"
+if exist "%M%\Kerosene.asi" set "A=%A1%"
+if exist "%A2%\skins\" set "A=%A2%"
+if exist "%A1%\skins\" set "A=%A1%"
+if exist "%A2%\mt6.ini" set "A=%A2%"
+if exist "%A1%\mt6.ini" set "A=%A1%"
 set "B=%A%\backup"
 echo Cai vao / Installing into: %M%
-if not exist "%M%\ViceHook.dll" echo Luu y: khong thay ViceHook.dll trong thu muc nay. / Note: no ViceHook.dll in this folder.
+if not exist "%M%\ViceHook.dll" if not exist "%M%\..\ViceHook.dll" echo Luu y: khong thay ViceHook.dll trong thu muc nay. / Note: no ViceHook.dll in this folder.
 if exist "%M%\WheelBridge.asi" echo Luu y: ban dang co Wheel Bridge. Chi nen bat mot trong hai. / Note: Wheel Bridge is installed too. Use only one of them.
 if not exist "%B%\" mkdir "%B%"
 if not exist "%B%\" ( echo LOI: khong ghi duoc vao thu muc game. / ERROR: cannot write to the game folder. & goto stop )
@@ -61,7 +69,7 @@ if exist "%M%\MTVI.asi" set "OLD=%M%\MTVI.asi"
 if not defined OLD goto copy
 set "VER="
 if exist "%A%\ban_dang_cai.txt" set /p VER=<"%A%\ban_dang_cai.txt"
-if "%VER%"=="0.9.95" goto copy
+if "%VER%"=="1.0" goto copy
 copy /y "%OLD%" "%B%\MTVI_truoc.bak" >nul
 if errorlevel 1 ( echo LOI: khong sao luu duoc nen khong cai. / ERROR: backup failed, nothing was changed. & goto stop )
 if exist "%A%\mt6.ini" copy /y "%A%\mt6.ini" "%B%\mt6_truoc.ini" >nul
@@ -69,7 +77,7 @@ if exist "%A%\mt6.ini" copy /y "%A%\mt6.ini" "%B%\mt6_truoc.ini" >nul
 copy /y "%HERE%files\MTVI.asi" "%M%\MTVI.asi" >nul
 if errorlevel 1 ( echo LOI: khong chep duoc MTVI.asi. / ERROR: could not copy MTVI.asi. & goto stop )
 if exist "%M%\MT6.asi" del /q "%M%\MT6.asi"
->"%A%\ban_dang_cai.txt" echo 0.9.95
+>"%A%\ban_dang_cai.txt" echo 1.0
 xcopy "%HERE%files\skins" "%A%\skins\" /e /i /y /q >nul
 if errorlevel 1 ( echo LOI: khong chep duoc mat dong ho. / ERROR: could not copy the gauge skins. & goto stop )
 echo.
@@ -107,7 +115,7 @@ popd
 exit /b
 :try
 if not exist "%~f1\" exit /b
-if not exist "%~f1\Kerosene.asi" if not exist "%~f1\Kerosene\" exit /b
+if not exist "%~f1\ViceHook.dll" if not exist "%~f1\..\ViceHook.dll" if not exist "%~f1\Kerosene.asi" if not exist "%~f1\MTVI.asi" exit /b
 set "DUP="
 for /l %%i in (1,1,%N%) do call :same "%~f1" %%i
 if defined DUP exit /b
